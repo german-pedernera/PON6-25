@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación GNA - PON 06/25 (Sistema Integral)</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<div class="main-container">
+    <header>
+        <div class="logo-area">
+            <h1><i class="fas fa-shield-alt"></i> GENDARMERÍA NACIONAL ARGENTINA</h1>
+            <h3>Evaluaciones Físicas (PON 06/25)</h3>
+        </div>
+    </header>
+
+    <main>
+        <section class="card">
+            <div class="card-header"><i class="fas fa-user-edit"></i> 1. Carga de Datos y Pruebas</div>
+            
+            <div class="form-container">
+                <div class="row-primary">
+                    <div class="form-group col-jerarquia" title="Seleccione el grado jerárquico.">
+                        <label>Jerarquía</label>
+                        <div class="input-icon">
+                            <i class="fas fa-star"></i>
+                            <select id="jerarquia">
+                                <option value="">Seleccione...</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group col-nombre" title="Apellido y Nombre (Auto-formato).">
+                        <label>Apellido y Nombre</label>
+                        <div class="input-icon">
+                            <i class="fas fa-user"></i>
+                            <input type="text" id="nombre" placeholder="Ej: Pedernera, German" oninput="formatearNombre(this)">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group col-edad" title="Edad (+18).">
+                        <label>Edad</label>
+                        <div class="input-icon">
+                            <i class="fas fa-birthday-cake"></i>
+                            <input type="number" id="edad" placeholder="+18" min="18" oninput="actualizarCategoriaVisual()">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group col-sexo" title="Sexo biológico.">
+                        <label>Sexo</label>
+                        <div class="input-icon">
+                            <i class="fas fa-venus-mars"></i>
+                            <select id="sexo">
+                                <option value="M">Masc.</option>
+                                <option value="F">Fem.</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group col-cat" title="Categoría automática.">
+                        <label>Categoría</label>
+                        <div id="catVisual" class="read-only-box">--</div>
+                    </div>
+                </div>
+
+                <div class="row-secondary">
+                    <div class="form-group col-unidad" title="Unidad de destino.">
+                        <label>Unidad de Origen</label>
+                        <div class="input-icon">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <input type="text" id="unidad" placeholder="Ej: Esviacatalina" oninput="formatearNombre(this)">
+                        </div>
+                    </div>
+
+                    <div class="form-group col-peso" title="Peso (kg).">
+                        <label>Peso (kg)</label>
+                        <div class="input-icon">
+                            <i class="fas fa-weight"></i>
+                            <input type="number" id="peso" placeholder="Kg" step="0.1">
+                        </div>
+                    </div>
+
+                    <div class="form-group col-talla" title="Talla (cm).">
+                        <label>Talla (cm)</label>
+                        <div class="input-icon">
+                            <i class="fas fa-ruler-vertical"></i>
+                            <input type="number" id="talla" placeholder="Cm" step="1">
+                        </div>
+                    </div>
+
+                    <div class="form-group col-situacion" title="Situación de revista.">
+                        <label>Situación del Efectivo</label>
+                        <div class="input-icon">
+                            <i class="fas fa-clipboard-check"></i>
+                            <select id="situacion">
+                                <option value="Actividad">Actividad</option>
+                                <option value="Disponibilidad">Disponibilidad</option>
+                                <option value="Lactancia">Lactancia</option>
+                                <option value="Pasiva">Pasiva</option>
+                                <option value="Lao">Lao</option>
+                                <option value="Laeco">Laeco</option>
+                                <option value="Lex">Lex</option>
+                                <option value="Daf">Daf</option>
+                                <option value="Ims">Ims</option>
+                                <option value="Sin Causa">Sin Causa</option>
+                                <option value="Agregado">Agregado en otro destino</option>
+                                <option value="Licencia Enf">Licencia por Enfermedad</option>
+                                <option value="Parte Enf">Parte de Enfermo</option>
+                                <option value="Gravidez">Estado de Gravidez</option>
+                                <option value="Retiro">Situación de Retiro</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group col-exigencia" title="Nivel de exigencia (40/70).">
+                        <label>Exigencia</label>
+                        <div class="input-icon">
+                            <i class="fas fa-bullseye"></i>
+                            <select id="tipoExigencia">
+                                <option value="40">Gral (40)</option>
+                                <option value="70">Esp (70)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="divider">
+
+            <div class="tests-grid">
+                <div class="test-item" title="Tiempo Plancha Isométrica.">
+                    <div class="test-header">
+                        <h4><i class="fas fa-arrows-alt-h"></i> Plancha Isométrica</h4>
+                        <button class="btn-info" onclick="abrirModalTabla('plancha')" title="Ver Tabla"><i class="fas fa-info-circle"></i></button>
+                    </div>
+                    <div class="input-icon">
+                        <i class="fas fa-clock"></i>
+                        <input type="text" id="plankInput" placeholder="Ej: 1'15''" class="single-input">
+                    </div>
+                </div>
+
+                <div class="test-item" title="Repeticiones Flexiones de Brazos.">
+                    <div class="test-header">
+                        <h4><i class="fas fa-dumbbell"></i> Flexiones de Brazos</h4>
+                        <button class="btn-info" onclick="abrirModalTabla('flexiones')" title="Ver Tabla"><i class="fas fa-info-circle"></i></button>
+                    </div>
+                    <div class="input-icon">
+                        <i class="fas fa-list-ol"></i>
+                        <input type="number" id="pushups" placeholder="Reps (40s)" class="single-input">
+                    </div>
+                </div>
+
+                <div class="test-item" title="Repeticiones Pliometría.">
+                    <div class="test-header">
+                        <h4><i class="fas fa-frog"></i> Pliometría</h4>
+                        <button class="btn-info" onclick="abrirModalTabla('pliometria')" title="Ver Tabla"><i class="fas fa-info-circle"></i></button>
+                    </div>
+                    <div class="input-icon">
+                        <i class="fas fa-caret-up"></i>
+                        <input type="number" id="plyo" placeholder="Reps (30s)" class="single-input">
+                    </div>
+                </div>
+
+                <div class="test-item" title="Tiempo Carrera 3km.">
+                    <div class="test-header">
+                        <h4><i class="fas fa-running"></i> Carrera Aeróbica (3km)</h4>
+                        <button class="btn-info" onclick="abrirModalTabla('carrera')" title="Ver Tabla"><i class="fas fa-info-circle"></i></button>
+                    </div>
+                    <div class="input-icon">
+                        <i class="fas fa-stopwatch"></i>
+                        <input type="text" id="runInput" placeholder="Ej: 14'10''" class="single-input">
+                    </div>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button id="btnAgregar" onclick="agregarALista()" title="Guardar registro en la lista."><i class="fas fa-plus-circle"></i> Calcular y Agregar</button>
+                <button id="btnLimpiar" onclick="limpiarSoloCampos()" class="btn-secondary" title="Limpiar formulario superior."><i class="fas fa-eraser"></i> Limpiar Campos</button>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="list-control-panel">
+                <div class="force-data">
+                    <div class="input-icon force-input" title="Total de personal de la unidad.">
+                        <i class="fas fa-users-cog"></i>
+                        <input type="number" id="fuerzaEfectiva" placeholder="Fuerza Efectiva (Total Personal)">
+                    </div>
+                    <button onclick="verEstadisticas()" class="btn-stats" title="Ver gráficos estadísticos."><i class="fas fa-chart-pie"></i> Gráficos</button>
+                </div>
+
+                <div class="search-box" title="Buscar en cualquier campo.">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="buscador" placeholder="Buscar Jerarquía, Nombre, Resultado..." onkeyup="filtrarLista()">
+                </div>
+
+                <div class="list-buttons">
+                    <input type="file" id="fileImport" style="display: none;" accept=".xls,.xlsx" onchange="importarExcel(this)">
+                    <button onclick="document.getElementById('fileImport').click()" class="btn-import" title="Importar Excel"><i class="fas fa-file-import"></i></button>
+                    <button onclick="ordenarLista()" class="btn-sort" title="Ordenar lista."><i class="fas fa-sort-amount-down"></i></button>
+                    <button onclick="exportarExcel()" class="btn-excel" title="Exportar a Excel."><i class="fas fa-file-excel"></i></button>
+                    <button onclick="confirmarBorradoTotal()" class="btn-delete-all" title="Borrar toda la lista."><i class="fas fa-trash-alt"></i></button>
+                </div>
+            </div>
+
+            <div class="list-info-bar">
+                <span>Nómina Cargada: <strong id="totalContador">0</strong></span>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="list-table" id="tablaEvaluados">
+                    <thead>
+                        <tr>
+                            <th rowspan="2">Nro Ord</th>
+                            <th rowspan="2">Grado</th>
+                            <th rowspan="2">Apellido y Nombre</th>
+                            <th rowspan="2">Edad</th>
+                            <th rowspan="2">Cat</th>
+                            <th rowspan="2">Unidad</th>
+                            
+                            <th rowspan="2">Peso</th>
+                            <th rowspan="2">Talla</th>
+                            <th rowspan="2" style="min-width: 150px;">IMC / Clasificación</th>
+                            
+                            <th colspan="2">Plancha</th>
+                            <th colspan="2">Flexiones</th>
+                            <th colspan="2">Pliometría</th>
+                            <th colspan="2">Carrera</th>
+                            <th rowspan="2">Total Puntos</th>
+                            <th rowspan="2">Prom</th>
+                            <th rowspan="2">Resultado / Situación</th>
+                            <th rowspan="2" style="width:80px;">Acción</th>
+                        </tr>
+                        <tr>
+                            <th class="sub-th">T</th> <th class="sub-th">Pts</th>
+                            <th class="sub-th">R</th> <th class="sub-th">Pts</th>
+                            <th class="sub-th">R</th> <th class="sub-th">Pts</th>
+                            <th class="sub-th">T</th> <th class="sub-th">Pts</th>
+                        </tr>
+                    </thead>
+                    <tbody id="listaBody"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 - Derechos de autor: 1er Alf (PEF) Germán Pedernera</p>
+    </footer>
+</div>
+
+<div id="toastNotification" class="toast">Efectivo cargado sin novedad <i class="fas fa-check"></i></div>
+
+<div id="modalAlert" class="modal">
+    <div class="modal-content alert-content">
+        <div id="alertIcon" class="alert-icon"></div>
+        <h3 id="alertTitle">Atención</h3>
+        <p id="alertMessage">Mensaje</p>
+        <button onclick="cerrarAlert()" class="btn-alert-ok">Entendido</button>
+    </div>
+</div>
+
+<div id="modalConfirm" class="modal">
+    <div class="modal-content alert-content">
+        <div class="alert-icon" style="color: #dc3545;"><i class="fas fa-exclamation-triangle"></i></div>
+        <h3 id="modalConfirmTitle">¿Está seguro?</h3>
+        <p id="modalConfirmText">Mensaje de confirmación</p>
+        <div style="display:flex; gap:10px; margin-top:20px;">
+            <button onclick="cerrarModal('modalConfirm')" class="btn-modal-cancel" style="flex:1;">Cancelar</button>
+            <button onclick="ejecutarBorrado()" class="btn-delete-all" style="flex:1;">Confirmar</button>
+        </div>
+    </div>
+</div>
+
+<div id="modalGrafico" class="modal">
+    <div class="modal-content modal-stats-content">
+        <span class="close" onclick="cerrarModal('modalGrafico')">&times;</span>
+        <h3><i class="fas fa-chart-pie"></i> Estadísticas Generales</h3>
+        
+        <div class="charts-wrapper">
+            <div class="chart-box">
+                <h4>Estado de Revista</h4>
+                <div class="chart-container-small">
+                    <canvas id="graficoEstado" style="background-color: white;"></canvas>
+                </div>
+            </div>
+            <div class="chart-box">
+                <h4>Índice de Masa Corporal (IMC)</h4>
+                <div class="chart-container-small">
+                    <canvas id="graficoIMC" style="background-color: white;"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div id="statsInfo" class="stats-text"></div>
+        
+        <div class="chart-actions">
+            <span>Descargar:</span>
+            <button onclick="descargarGrafico('graficoEstado', 'estado_revista')" class="btn-export-img">Gráfico Estado</button>
+            <button onclick="descargarGrafico('graficoIMC', 'estadistica_imc')" class="btn-export-img">Gráfico IMC</button>
+            <button onclick="descargarGraficosCombinados()" class="btn-export-img" style="background-color: #6610f2;">Ambos Combinados</button>
+        </div>
+    </div>
+</div>
+
+<div id="modalTablas" class="modal">
+    <div class="modal-content modal-table-content">
+        <span class="close" onclick="cerrarModal('modalTablas')">&times;</span>
+        <h3 id="tituloTabla">Referencia</h3>
+        <table id="tablaReferencia">
+            <thead id="tablaHeadRef"></thead>
+            <tbody id="tablaBodyRef"></tbody>
+        </table>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
